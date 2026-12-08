@@ -68,9 +68,9 @@ aiproject2026/
 │   ├── convergence_chart.png          # 收斂曲線圖
 │   ├── distance_matrix.csv            # 距離矩陣
 │   └── exact_check.csv                # 精確解結果
-├── 5.分工與工具紀錄/
-│   └── 馮光宇＿gemini使用過程.pdf
-└── result/                            # 內容與 4.實驗結果 相同
+└── 5.分工與工具紀錄/
+    └── 馮光宇＿gemini使用過程.pdf
+
 ```
 
 ## 組員與分工
