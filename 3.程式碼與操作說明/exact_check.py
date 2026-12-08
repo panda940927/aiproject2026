@@ -7,8 +7,10 @@
   對 10、15、20 城市求出「已證明的全域最短巡迴長度」，
   用來檢查 ACO 找到的「目前最佳解」是否真的是全域最佳（專題要求需區分兩者）。
 
-執行方式（請在專案根目錄）：
-  python code/exact_check.py testdata.csv
+執行方式：
+  1. 互動輸入 / 拖曳檔案：python exact_check.py（或 python code/exact_check.py）
+     啟動後可直接將座標 CSV 拖曳進終端機、手動輸入路徑，或直接按 Enter 自動偵測。
+  2. 命令列指定檔案：python exact_check.py testdata.csv
 
 說明：
   - 與主程式相同：取 CSV 前 N 個城市、起點為第 1 個城市（程式索引 0）、
@@ -19,6 +21,7 @@
 """
 
 import csv
+import glob
 import math
 import os
 import sys
@@ -28,6 +31,43 @@ import numpy as np
 
 SIZES = [10, 15, 20]
 OUTPUT_DIR = "result"
+
+
+def resolve_csv_path():
+    """取得使用者輸入的 CSV 路徑（支援命令列參數、互動輸入拖曳路徑、或自動偵測）"""
+    excluded = {
+        "distance_matrix.csv",
+        "summary_results.csv",
+        "raw_runs.csv",
+        "convergence_rep.csv",
+        "exact_check.csv",
+    }
+    auto_candidates = [
+        f for f in sorted(glob.glob("*.csv"))
+        if os.path.basename(f) not in excluded
+    ]
+    if not auto_candidates and os.path.exists("testdata.csv"):
+        auto_candidates = ["testdata.csv"]
+
+    if len(sys.argv) > 1:
+        raw_path = " ".join(sys.argv[1:])
+    else:
+        hint = f"（直接按 Enter 可自動載入：{auto_candidates[0]}）" if auto_candidates else ""
+        print(f"請輸入城市座標 CSV 檔路徑，或直接將檔案拖曳至此視窗後按 Enter{hint}：")
+        raw_path = input("> ").strip()
+
+    # 去除拖曳檔案至終端機時常附帶的引號與多餘空白
+    cleaned_path = raw_path.strip().strip('"').strip("'").strip()
+
+    if not cleaned_path:
+        if auto_candidates:
+            return auto_candidates[0]
+        raise FileNotFoundError("未輸入路徑，且目前資料夾中找不到任何城市座標 CSV 檔！")
+
+    if not os.path.exists(cleaned_path):
+        raise FileNotFoundError(f"找不到指定的檔案路徑：{cleaned_path}")
+
+    return cleaned_path
 
 
 def load_coords(path):
@@ -100,8 +140,14 @@ def held_karp(d):
 
 
 def main():
-    path = sys.argv[1] if len(sys.argv) > 1 else "testdata.csv"
+    path = resolve_csv_path()
     names, coords = load_coords(path)
+    print(f"已載入檔案：{path}（共 {len(coords)} 個城市，起點：{names[0]}）")
+
+    max_size = max(SIZES)
+    if len(coords) < max_size:
+        raise ValueError(f"城市數量不足：目前僅有 {len(coords)} 個，至少需要 {max_size} 個。")
+
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     rows = []
     for size in SIZES:
